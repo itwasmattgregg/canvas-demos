@@ -1,0 +1,96 @@
+<html>
+<head>
+
+<style>
+ *{
+ 	width:100%;
+ 	height:100%;
+ 	text-align:center;
+ }
+ canvas{
+ 	margin:0px auto;
+ 	width:600px;
+ 	height:300px;
+ }
+</style>
+
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<!-- note -->
+<br />
+
+</body>
+
+<script>
+/* typeOut method
+* str - string to type on the canvas
+* startX - position X of the point to start from
+* startY - position Y of the point to start from
+* lineHeight - height of each line (the position Y will be incremented by this value)
+* padding - padding in the canvas. No text will be typed within padding
+*/
+
+var canvas, ctx;
+
+function typeOut(str, startX, startY, lineHeight, padding) {
+    "use strict";
+    var cursorX = startX || 0;
+    var cursorY = startY || 0;
+    var lineHeight = lineHeight || 32;
+    padding = padding || 60;
+    var i = 0;
+    var $_inter = setInterval(function() {
+        var rem = str.substr(i);
+        var space = rem.indexOf(' ');
+        space = (space === -1)?str.length:space;
+        var wordwidth = ctx.measureText(rem.substring(0, space)).width;
+        var w = ctx.measureText(str.charAt(i)).width;
+        if(cursorX + wordwidth >= canvas.width - padding) {
+            cursorX = startX;
+            cursorY += lineHeight;
+        }
+        ctx.clearRect(cursorX,9,16,17);
+        ctx.fillStyle = 'black';
+        ctx.fillRect(cursorX+16, 9, 14, 17);
+        ctx.fillText(str.charAt(i), cursorX, cursorY);
+        i++;
+        cursorX += w;
+        if(i === str.length) {
+            clearInterval($_inter);
+            ctx.clearRect(cursorX,9,16,17);
+            blink(142);
+        }
+    }, 150);
+    
+}
+function blink(cursorX){
+    var i = 0;
+    var $_inter = setInterval(function() {
+        if(i%2 === 0){
+            ctx.rect(cursorX,9,13,17);
+            ctx.fillStyle="black";
+            ctx.fill();
+        }
+        else{
+            ctx.fillStyle="white";
+            ctx.fill();    
+        }
+        i++;
+    },600);
+}
+(function() {
+    "use strict";
+    canvas = document.getElementById('canvas');
+    ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000000';
+    ctx.font = '24px monospace';
+    var str = "Telegene";
+    typeOut(str, 25, 25, 32, 10 );
+   
+})();
+</script>
+
+</html>
